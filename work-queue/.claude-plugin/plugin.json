@@ -1,5 +1,5 @@
 {
   "name": "work-queue",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A markdown work queue: add tasks with /later while Claude is busy, and Claude starts the next one when it finishes a turn."
 }

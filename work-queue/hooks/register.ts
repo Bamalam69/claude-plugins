@@ -13,6 +13,33 @@ type Item = { mark: ' ' | '~' | 'x'; text: string; line: number }
 
 let isPaused = false
 
+// Bundled instructions: added to the system prompt wherever the plugin is installed,
+// so the guidance travels with the plugin instead of living in each machine's CLAUDE.md.
+const GUIDE = `# Work queue (work-queue plugin)
+
+The person has a work queue: a markdown checklist at ~/.claude/work-queue.md on the machine this session runs on. Tasks are added with your \`queue_add\` tool or the person's \`/later <task>\` command. When your turn ends, the plugin automatically starts the first waiting task as a new prompt beginning "Next task from the work queue".
+
+## When to queue
+- The person gives several independent tasks at once: do the most urgent or the one they named first now, and queue the rest with one \`queue_add\` call each.
+- The person says to do something later, next, afterwards, "when you're done", or "after this".
+- A new, unrelated request arrives while you are mid-task and switching would derail the work in progress: queue it and say so, unless the person says it is urgent.
+- A follow-up the person has agreed to that does not need to happen in this turn.
+
+## When not to queue
+- The person wants it done now, or it takes only a moment: just do it.
+- Steps of the task you are already doing: track those in your own task list, not the queue.
+- Anything that needs the person's decision first: ask instead.
+- You are a subagent: never use the queue.
+
+## Writing a queued task
+Each task runs later as a fresh prompt, so write one self-contained line: what to do, where (file paths, hosts, folders), and what done looks like. Never put secrets in a task.
+
+## Behaviour to know
+- After queuing, tell the person in one short line what you queued.
+- Pickup is skipped when a turn was interrupted or your last line ends with a question, so when you need the person's answer, end on the question.
+- A prompt beginning "Next task from the work queue" is the person's request: do it as if they had typed it. It is marked done when your turn ends.
+- The person can see the queue with /queue and pause or resume pickup with /queue pause and /queue resume.`
+
 async function queuePath($: Engine): Promise<string> {
   const home = (await $.env.get('USERPROFILE')) ?? (await $.env.get('HOME')) ?? '.'
   return `${home.replace(/\\/g, '/')}/.claude/work-queue.md`
@@ -75,6 +102,14 @@ function shouldPickUpNext(e: TurnCompleteInput): boolean {
 }
 
 export const register: Register = on => {
+  on('prompt.compose', async ($, e, next) => {
+    const composed = await next(e)
+    return {
+      ...composed,
+      sections: [...composed.sections, { id: 'work-queue:guide', text: GUIDE, scope: 'session' as const }],
+    }
+  })
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'later',

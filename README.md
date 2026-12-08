@@ -11,6 +11,8 @@ A work queue for Claude Code, kept as a plain markdown checklist at `~/.claude/w
 - Claude gets a `queue_add` tool, so when you hand it several things at once it does the first and parks the rest.
 - When Claude finishes a turn, the next waiting task starts automatically. It holds off when you interrupted the turn or Claude ended on a question.
 
+- It bundles its own instructions: a short section in Claude's system prompt says when to queue work and how to write a queued task, so no CLAUDE.md setup is needed.
+
 Each machine keeps its own queue file.
 
 ## Install
