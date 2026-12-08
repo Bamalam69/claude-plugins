@@ -1,0 +1,7 @@
+{
+  "name": "bamalam69-plugins",
+  "owner": { "name": "Bamalam69" },
+  "plugins": [
+    { "name": "work-queue", "source": "./work-queue", "description": "Markdown work queue: /later adds tasks while Claude is busy; the next one starts when a turn ends." }
+  ]
+}
